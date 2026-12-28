@@ -20,7 +20,9 @@ static void ble_rx_cb(const uint8_t* data, uint16_t len, void* ctx) {
 static void ble_status_cb(BtStatus status, void* ctx) {
     ZeroMeshApp* app = ctx;
     if(!app) return;
-    app->ble_connected = (status == BtStatusConnected);
+    const bool connected = (status == BtStatusConnected);
+    if(connected != app->ble_connected) app->cfg_loaded = false;
+    app->ble_connected = connected;
 }
 
 static bool ble_open(ZeroMeshApp* app) {
@@ -79,6 +81,7 @@ static void ble_close(ZeroMeshApp* app) {
 void transport_open(ZeroMeshApp* app) {
     if(!app) return;
     transport_close(app);
+    app->cfg_loaded = false;
 
     if(app->transport == ZmTransportBle) {
         ble_open(app);

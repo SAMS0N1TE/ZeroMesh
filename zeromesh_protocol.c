@@ -467,6 +467,7 @@ static void decode_fromradio(ZeroMeshApp* app, const uint8_t* frame, size_t len)
     } else if(from.which_payload_variant == meshtastic_FromRadio_my_info_tag) {
         const meshtastic_MyNodeInfo* info = &from.payload_variant.my_info;
         app->my_node_num = info->my_node_num;
+        app->cfg_loaded = true;
         log_line(app, "My ID: %08lX", (unsigned long)app->my_node_num);
         set_status(app, "Ready");
     }

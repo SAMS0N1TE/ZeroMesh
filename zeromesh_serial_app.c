@@ -148,10 +148,12 @@ int32_t zeromesh_serial_app(void* p) {
 
 
         if(transport_is_up(app)) {
-            /* Keep asking until the radio tells us our node number. Over BLE
-               there is no dependable edge for "peer subscribed", so retry
-               rather than firing once and hoping we timed it right. */
-            if(app->my_node_num == 0 &&
+            /* Keep asking until the radio tells us our node number, on every
+               new link: the node starts a fresh session each time and sends
+               nothing before it is asked. Over BLE there is no dependable edge
+               for "peer subscribed", so retry rather than firing once and
+               hoping we timed it right. */
+            if(!app->cfg_loaded &&
                (!config_requested ||
                 furi_get_tick() - last_config_req >= CONFIG_RETRY_MS)) {
                 request_info(app);
