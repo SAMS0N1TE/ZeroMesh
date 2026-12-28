@@ -8,7 +8,7 @@ Two transports are supported, selected in Settings.
 
 **Serial** works with stock Meshtastic firmware. Wire the node to the Flipper GPIO header: node TX to Flipper RX, node RX to Flipper TX, and a common ground. This is the default.
 
-**Bluetooth LE** is also available, but the Flipper radio can only act as a peripheral and never dials out. The node therefore has to connect to the Flipper, which requires a Meshtastic build carrying the ZeroMesh link module. With stock node firmware, use serial.
+**Bluetooth LE** is also available, but the Flipper radio can only act as a peripheral and never dials out. The node therefore has to connect to the Flipper, which requires a Meshtastic build carrying the ZeroMesh link module. The link is encrypted: choose Pair Flipper in the Bluetooth menu of the node, open ZeroMesh, and confirm that both screens show the same code. With stock node firmware, use serial.
 
 Do not power the node from Flipper 5V while it is also on USB.
 

@@ -32,7 +32,11 @@ Selected by the Transport setting.
 
 ![Statistics](docs/images/stats.png)
 
-**Bluetooth LE** requires a Meshtastic build carrying the ZeroMesh link module. The Flipper radio can only act as a peripheral: it advertises and accepts connections but never dials out. A Meshtastic node is also a peripheral, so the two cannot meet directly. ZeroMesh instead publishes a GATT service and waits for the node to connect to it. Turn Bluetooth on in the Flipper settings first. While ZeroMesh holds the radio the Flipper is not reachable from the Flipper mobile app; the normal profile is restored on exit. No pairing or PIN.
+**Bluetooth LE** requires a Meshtastic build carrying the ZeroMesh link module. The Flipper radio can only act as a peripheral: it advertises and accepts connections but never dials out. A Meshtastic node is also a peripheral, so the two cannot meet directly. ZeroMesh instead publishes a GATT service and waits for the node to connect to it. Turn Bluetooth on in the Flipper settings first. While ZeroMesh holds the radio the Flipper is not reachable from the Flipper mobile app; the normal profile is restored on exit.
+
+Pair once. On the node, open the Bluetooth menu and choose **Pair Flipper**, then open ZeroMesh with the Bluetooth LE transport. Both screens show the same six digits. Confirm on both, or answer No if they differ. After that the node reconnects on its own while ZeroMesh is running. A node remembers one Flipper, and pairing needs a node with a screen and a button. Node builds without pairing no longer connect over Bluetooth, so update the node together with the app.
+
+Pairing and link encryption were proposed by Thomas Göttgens ([@caveman99](https://github.com/caveman99)) in [#4](https://github.com/SAMS0N1TE/ZeroMesh/pull/4).
 
 ## Wiring
 

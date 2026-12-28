@@ -239,6 +239,7 @@ typedef struct {
     bool my_has_fix;
     
     uint32_t my_node_num;
+    volatile bool node_synced; /* the node has answered on this link */
 
     bool has_node_config;
     uint8_t cfg_region;
