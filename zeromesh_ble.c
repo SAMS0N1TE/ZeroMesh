@@ -83,7 +83,7 @@ static const BleGattCharacteristicParams zm_char_templates[ZmCharCount] = {
          .uuid.Char_UUID_128 = ZM_UUID_BYTES(0x02),
          .uuid_type = UUID_TYPE_128,
          .char_properties = CHAR_PROP_WRITE | CHAR_PROP_WRITE_WITHOUT_RESP,
-         .security_permissions = ATTR_PERMISSION_NONE,
+         .security_permissions = ATTR_PERMISSION_AUTHEN_WRITE | ATTR_PERMISSION_ENCRY_WRITE,
          .gatt_evt_mask = GATT_NOTIFY_ATTRIBUTE_WRITE,
          .is_variable = CHAR_VALUE_LEN_VARIABLE},
     [ZmCharTx] =
@@ -94,7 +94,7 @@ static const BleGattCharacteristicParams zm_char_templates[ZmCharCount] = {
          .uuid.Char_UUID_128 = ZM_UUID_BYTES(0x03),
          .uuid_type = UUID_TYPE_128,
          .char_properties = CHAR_PROP_NOTIFY,
-         .security_permissions = ATTR_PERMISSION_NONE,
+         .security_permissions = ATTR_PERMISSION_AUTHEN_READ | ATTR_PERMISSION_ENCRY_READ,
          .gatt_evt_mask = GATT_DONT_NOTIFY_EVENTS,
          .is_variable = CHAR_VALUE_LEN_VARIABLE},
 };
@@ -180,7 +180,9 @@ static void zm_profile_get_gap_config(GapConfig* config, FuriHalBleProfileParams
     config->adv_service.UUID_Type = UUID_TYPE_16;
     config->adv_service.Service_UUID_16 = 0x18FF;
 
-    config->pairing_method = GapPairingNone;
+    /* Both screens show the same code and the user confirms it on both. Anything less
+       would hand the node's keys and admin access to whoever is in range. */
+    config->pairing_method = GapPairingPinCodeVerifyYesNo;
     config->bonding_mode = true;
 
     memcpy(config->mac_address, furi_hal_version_get_ble_mac(), sizeof(config->mac_address));

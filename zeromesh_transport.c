@@ -5,14 +5,17 @@
 
 #include <bt/bt_service/bt.h>
 #include <furi_hal_bt.h>
+#include <storage/storage.h>
 
 #define TAG "zeromesh_transport"
+
+/* Our own bonds, apart from those of the Flipper mobile app. */
+#define BLE_KEYS_PATH APP_DATA_PATH(".ble.keys")
 
 static void ble_rx_cb(const uint8_t* data, uint16_t len, void* ctx) {
     ZeroMeshApp* app = ctx;
     if(!app) return;
 
-    app->ble_connected = true;
     app->rx_bytes += len;
     furi_stream_buffer_send(app->rx_stream, data, len, 0);
 }
@@ -20,6 +23,7 @@ static void ble_rx_cb(const uint8_t* data, uint16_t len, void* ctx) {
 static void ble_status_cb(BtStatus status, void* ctx) {
     ZeroMeshApp* app = ctx;
     if(!app) return;
+    /* The Bluetooth service reports Connected once pairing or re-encryption is done, not before. */
     const bool connected = (status == BtStatusConnected);
     if(connected != app->ble_connected) app->cfg_loaded = false;
     app->ble_connected = connected;
@@ -40,12 +44,14 @@ static bool ble_open(ZeroMeshApp* app) {
     bt_disconnect(app->bt);
     furi_delay_ms(200);
 
+    bt_keys_storage_set_storage_path(app->bt, BLE_KEYS_PATH);
     bt_set_status_changed_callback(app->bt, ble_status_cb, app);
 
     app->ble_profile = bt_profile_start(app->bt, zeromesh_ble_profile, NULL);
     if(!app->ble_profile) {
         FURI_LOG_E(TAG, "bt_profile_start failed");
         bt_set_status_changed_callback(app->bt, NULL, NULL);
+        bt_keys_storage_set_default_path(app->bt);
         furi_record_close(RECORD_BT);
         app->bt = NULL;
         app->ble_failed = true;
@@ -72,6 +78,10 @@ static void ble_close(ZeroMeshApp* app) {
 
     if(app->bt) {
         bt_set_status_changed_callback(app->bt, NULL, NULL);
+        bt_disconnect(app->bt);
+        /* Let the radio core finish writing the bond before the key file changes. */
+        furi_delay_ms(200);
+        bt_keys_storage_set_default_path(app->bt);
         bt_profile_restore_default(app->bt);
         furi_record_close(RECORD_BT);
         app->bt = NULL;
@@ -115,7 +125,8 @@ void transport_tx(ZeroMeshApp* app, const uint8_t* data, size_t len) {
     if(!app || !data || !len) return;
 
     if(app->transport == ZmTransportBle) {
-        if(!app->ble_profile) return;
+        /* Nothing leaves before the link is paired and encrypted. */
+        if(!app->ble_profile || !app->ble_connected) return;
 
         const uint16_t chunk_max = zeromesh_ble_profile_max_frame();
         size_t sent = 0;
